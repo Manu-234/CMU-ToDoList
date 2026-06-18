@@ -1,0 +1,201 @@
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import {
+  Zap, Upload, Brain, BarChart2, Shield, Repeat,
+  ChevronRight, Star, CheckCircle,
+} from 'lucide-react'
+
+const features = [
+  {
+    icon: Upload,
+    title: 'Upload Any PDF',
+    desc: 'Drag & drop PDFs, DOCX, even scanned documents. OCR handles image-based pages automatically.',
+  },
+  {
+    icon: Brain,
+    title: 'AI Quiz Generation',
+    desc: 'GPT-4o reads your material and generates conceptual, scenario-based, and critical thinking questions.',
+  },
+  {
+    icon: BarChart2,
+    title: 'Learning Analytics',
+    desc: 'Track accuracy, weak topics, time spent, and improvement over time with detailed dashboards.',
+  },
+  {
+    icon: Repeat,
+    title: 'Spaced Repetition',
+    desc: 'SM-2 algorithm resurfaces questions you struggle with at the optimal time for retention.',
+  },
+  {
+    icon: Shield,
+    title: 'Grounded Answers',
+    desc: 'Every question cites the exact page and section — no hallucinations, fully verifiable.',
+  },
+  {
+    icon: Zap,
+    title: 'AI Tutor Chat',
+    desc: 'Ask follow-up questions about your documents. The tutor uses your material as the source of truth.',
+  },
+]
+
+const questionTypes = [
+  'Multiple Choice', 'True/False', 'Fill in the Blank',
+  'Short Answer', 'Match the Following', 'Scenario-Based',
+  'Critical Thinking', 'Application Questions',
+]
+
+export default function Landing() {
+  const navigate = useNavigate()
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+      {/* Navbar */}
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-zinc-800/50 bg-zinc-950/80 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 bg-brand-600 rounded-lg flex items-center justify-center">
+              <Zap className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold text-lg">QuizForge AI</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/auth')}
+              className="text-sm text-zinc-400 hover:text-zinc-100 transition-colors font-medium"
+            >
+              Sign In
+            </button>
+            <button
+              onClick={() => navigate('/auth?mode=register')}
+              className="btn-primary text-sm"
+            >
+              Get Started Free
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="pt-32 pb-24 px-6 text-center relative overflow-hidden">
+        {/* Background glow */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-600/10 rounded-full blur-3xl" />
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="relative max-w-4xl mx-auto"
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/10 border border-brand-500/20 rounded-full text-sm text-brand-400 font-medium mb-6">
+            <Star className="w-3.5 h-3.5" />
+            Powered by GPT-4o + Spaced Repetition
+          </div>
+
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
+            Transform PDFs into
+            <br />
+            <span className="gradient-text">Intelligent Quizzes</span>
+          </h1>
+
+          <p className="text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+            Upload any PDF — textbook, lecture notes, research paper — and get AI-generated quizzes
+            that test <strong className="text-zinc-200">understanding</strong>, not just memorization.
+            Every answer is cited.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button
+              onClick={() => navigate('/auth?mode=register')}
+              className="btn-primary text-base px-8 py-3.5"
+            >
+              Start for Free <ChevronRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => navigate('/auth')}
+              className="btn-secondary text-base px-8 py-3.5"
+            >
+              Sign In
+            </button>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Question types */}
+      <section className="py-12 px-6 bg-zinc-900/50 border-y border-zinc-800">
+        <div className="max-w-5xl mx-auto">
+          <p className="text-center text-sm text-zinc-500 mb-6 font-medium uppercase tracking-widest">
+            8 Question Types Generated by AI
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {questionTypes.map((qt) => (
+              <span
+                key={qt}
+                className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-full text-sm text-zinc-300"
+              >
+                {qt}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="py-24 px-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold mb-4">
+              Everything you need to <span className="gradient-text">study smarter</span>
+            </h2>
+            <p className="text-zinc-400 text-lg">
+              From OCR to spaced repetition — a complete AI-powered study platform.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map(({ icon: Icon, title, desc }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="card p-6 hover:border-zinc-700 transition-colors"
+              >
+                <div className="w-10 h-10 bg-brand-600/20 rounded-xl flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5 text-brand-400" />
+                </div>
+                <h3 className="font-semibold text-zinc-100 mb-2">{title}</h3>
+                <p className="text-sm text-zinc-400 leading-relaxed">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-24 px-6 text-center">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-4xl font-bold mb-4">
+            Ready to study smarter?
+          </h2>
+          <p className="text-zinc-400 mb-8">
+            Upload your first PDF and get a quiz in under 2 minutes.
+          </p>
+          <button
+            onClick={() => navigate('/auth?mode=register')}
+            className="btn-primary text-base px-10 py-4"
+          >
+            Get Started — It's Free <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-zinc-800 py-8 px-6 text-center text-sm text-zinc-500">
+        © {new Date().getFullYear()} QuizForge AI. Built with GPT-4o, FastAPI, React.
+      </footer>
+    </div>
+  )
+}

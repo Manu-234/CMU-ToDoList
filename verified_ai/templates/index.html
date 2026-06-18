@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verified AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f0f13;
+      color: #e2e2e2;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 24px 40px;
+      border-bottom: 1px solid #1e1e2e;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #13131a;
+    }
+
+    header .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    header .badge {
+      background: #2563eb;
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .tagline {
+      margin-left: auto;
+      font-size: 0.8rem;
+      color: #666;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 30%, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: #888;
+      font-size: 1rem;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 14px 18px;
+      background: #1a1a26;
+      border: 1px solid #2a2a3e;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #2563eb;
+    }
+
+    .search-box button {
+      padding: 14px 28px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .search-box button:hover { background: #1d4ed8; }
+    .search-box button:disabled { background: #334155; cursor: not-allowed; }
+
+    /* Loading */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #1e1e2e;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #loading p { color: #666; font-size: 0.9rem; }
+
+    /* Results */
+    #results { display: none; }
+
+    .answer-card {
+      background: #13131a;
+      border: 1px solid #1e1e2e;
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+
+    .answer-card .label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #2563eb;
+      margin-bottom: 12px;
+    }
+
+    .answer-card .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .answer-card .answer-text {
+      line-height: 1.75;
+      color: #ccc;
+      white-space: pre-wrap;
+    }
+
+    .queries-used {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .query-chip {
+      background: #1a1a26;
+      border: 1px solid #2a2a3e;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      padding: 4px 12px;
+    }
+
+    .query-chip::before {
+      content: "🔍 ";
+    }
+
+    .sources-heading {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .sources-heading span {
+      color: #2563eb;
+    }
+
+    .source-card {
+      background: #13131a;
+      border: 1px solid #1e1e2e;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+
+    .source-card:hover { border-color: #2a3a5e; }
+
+    .source-info {
+      padding: 20px 24px;
+    }
+
+    .source-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #60a5fa;
+      margin-bottom: 6px;
+      text-decoration: none;
+    }
+
+    .source-title:hover { text-decoration: underline; }
+
+    .source-url {
+      font-size: 0.75rem;
+      color: #4ade80;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .source-snippet {
+      font-size: 0.875rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    .screenshot-container {
+      border-top: 1px solid #1e1e2e;
+      background: #0a0a10;
+      position: relative;
+    }
+
+    .screenshot-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4ade80;
+      padding: 8px 16px;
+      background: #0f1a13;
+      border-bottom: 1px solid #1e2e1e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .screenshot-label::before {
+      content: "✓";
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      background: #4ade80;
+      color: #000;
+      border-radius: 50%;
+      font-size: 0.6rem;
+      font-weight: 800;
+    }
+
+    .screenshot-container img {
+      width: 100%;
+      display: block;
+      max-height: 340px;
+      object-fit: cover;
+      object-position: top;
+      cursor: zoom-in;
+      transition: max-height 0.3s ease;
+    }
+
+    .screenshot-container img.expanded {
+      max-height: none;
+      cursor: zoom-out;
+    }
+
+    .no-screenshot {
+      padding: 20px;
+      text-align: center;
+      color: #4b5563;
+      font-size: 0.8rem;
+    }
+
+    .error-card {
+      background: #1a0a0a;
+      border: 1px solid #7f1d1d;
+      border-radius: 12px;
+      padding: 20px;
+      color: #fca5a5;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">Verified AI</span>
+  <span class="badge">Beta</span>
+  <span class="tagline">Every answer, proven with sources</span>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Ask anything. See the proof.</h1>
+    <p>AI answers backed by real websites — with screenshots to verify every claim.</p>
+  </div>
+
+  <form class="search-box" id="askForm">
+    <input
+      type="text"
+      id="questionInput"
+      placeholder="e.g. What is the capital of France?"
+      autocomplete="off"
+      required
+    />
+    <button type="submit" id="submitBtn">Ask & Verify</button>
+  </form>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <p id="loadingMsg">Thinking and searching the web...</p>
+  </div>
+
+  <div id="results"></div>
+</main>
+
+<script>
+  const form = document.getElementById('askForm');
+  const input = document.getElementById('questionInput');
+  const btn = document.getElementById('submitBtn');
+  const loading = document.getElementById('loading');
+  const loadingMsg = document.getElementById('loadingMsg');
+  const results = document.getElementById('results');
+
+  const loadingSteps = [
+    "Generating answer with local AI...",
+    "Building search queries to verify claims...",
+    "Searching the web for sources...",
+    "Taking screenshots of source pages...",
+    "Compiling verified response...",
+  ];
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+
+    btn.disabled = true;
+    results.style.display = 'none';
+    loading.style.display = 'block';
+
+    let step = 0;
+    const stepInterval = setInterval(() => {
+      step = (step + 1) % loadingSteps.length;
+      loadingMsg.textContent = loadingSteps[step];
+    }, 3000);
+
+    try {
+      const formData = new FormData();
+      formData.append('question', question);
+
+      const res = await fetch('/ask', { method: 'POST', body: formData });
+      clearInterval(stepInterval);
+
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error(err);
+      }
+
+      const data = await res.json();
+      renderResults(data);
+    } catch (err) {
+      clearInterval(stepInterval);
+      results.innerHTML = `<div class="error-card">Error: ${err.message}</div>`;
+      results.style.display = 'block';
+    } finally {
+      loading.style.display = 'none';
+      btn.disabled = false;
+    }
+  });
+
+  function renderResults(data) {
+    let html = `
+      <div class="answer-card">
+        <div class="label">Answer</div>
+        <div class="question-text">${escapeHtml(data.question)}</div>
+        <div class="answer-text">${escapeHtml(data.answer)}</div>
+        ${data.search_queries && data.search_queries.length ? `
+          <div class="queries-used">
+            ${data.search_queries.map(q => `<span class="query-chip">${escapeHtml(q)}</span>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    if (data.sources && data.sources.length > 0) {
+      html += `<div class="sources-heading">
+        <span>${data.sources.length}</span> verified source${data.sources.length !== 1 ? 's' : ''} found
+      </div>`;
+
+      for (const src of data.sources) {
+        html += `
+          <div class="source-card">
+            <div class="source-info">
+              <a class="source-title" href="${escapeHtml(src.url)}" target="_blank" rel="noopener">
+                ${escapeHtml(src.title)}
+              </a>
+              <div class="source-url">${escapeHtml(src.url)}</div>
+              <div class="source-snippet">${escapeHtml(src.snippet)}</div>
+            </div>
+            ${src.screenshot ? `
+              <div class="screenshot-container">
+                <div class="screenshot-label">Live screenshot captured</div>
+                <img
+                  src="${src.screenshot}"
+                  alt="Screenshot of ${escapeHtml(src.title)}"
+                  onclick="this.classList.toggle('expanded')"
+                  title="Click to expand / collapse"
+                />
+              </div>
+            ` : `
+              <div class="no-screenshot">Screenshot unavailable for this page</div>
+            `}
+          </div>
+        `;
+      }
+    } else {
+      html += `<div class="no-screenshot" style="padding:30px;text-align:center;color:#4b5563;">
+        No web sources found. Check your SerpAPI key in the .env file.
+      </div>`;
+    }
+
+    results.innerHTML = html;
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
